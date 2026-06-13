@@ -1,7 +1,6 @@
+// prisma/schema.prisma
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
   provider = "prisma-client"
@@ -10,4 +9,40 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------- Enums ----------
+enum DebateStatus {
+  ACTIVE
+  COMPLETED
+}
+
+// ---------- Models ----------
+model User {
+  id          String             @id @default(uuid())
+  evaluations DebateEvaluation[]
+}
+
+model Debate {
+  id         String            @id @default(uuid())
+  status     DebateStatus      @default(ACTIVE)
+  evaluation DebateEvaluation?
+}
+
+model DebateEvaluation {
+  id               String   @id @default(uuid())
+  debateId         String   @unique
+  userId           String
+  masterScore      Float
+  logicScore       Int
+  logicFeedback    Json
+  researchScore    Int
+  researchFeedback Json
+  rhetoricScore    Int
+  rhetoricFeedback Json
+  createdAt        DateTime @default(now())
+
+  // Relations
+  debate Debate @relation(fields: [debateId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
 }
