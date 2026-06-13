@@ -19,6 +19,7 @@ export interface DebateState {
   // Turn State
   isUserTurn: boolean;
   isAnalyzing: boolean;
+  isEvaluating: boolean;
   currentRound: number;
   userInputDisabled: boolean;
 
@@ -29,10 +30,12 @@ export interface DebateState {
   messages: Message[];
   telemetry: Telemetry;
   detectedFallacies: string[];
+  evaluationResult: any | null;
 
   // Actions
   startNewDebate: (topic: string, side: "Pro" | "Con", personaId: string) => void;
   submitArgument: (text: string) => Promise<void>;
+  evaluateDebate: (userId: string, debateId: string) => Promise<void>;
   resetDebate: () => void;
 }
 
@@ -109,6 +112,7 @@ function analyzeTelemetry(text: string, current: Telemetry): Telemetry {
 export const useDebateStore = create<DebateState>((set, get) => ({
   isUserTurn: true,
   isAnalyzing: false,
+  isEvaluating: false,
   currentRound: 1,
   userInputDisabled: false,
 
@@ -118,6 +122,7 @@ export const useDebateStore = create<DebateState>((set, get) => ({
   messages: [],
   telemetry: { logic: 50, evidence: 50, persuasion: 50 },
   detectedFallacies: [],
+  evaluationResult: null,
 
   startNewDebate: (topic, side, personaId) => {
     const persona = PERSONAS[personaId] || PERSONAS.AGGRESSIVE_LAWYER;
@@ -219,15 +224,58 @@ export const useDebateStore = create<DebateState>((set, get) => ({
     }));
   },
 
+  evaluateDebate: async (userId: string, debateId: string) => {
+    set({ isEvaluating: true });
+    try {
+      const transcript = get().messages
+        .map((m) => `${m.sender === "user" ? "User" : "Opponent"}: ${m.text}`)
+        .join("\n\n");
+
+      const response = await fetch("/api/debate/evaluate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          debateId,
+          userId,
+          transcript,
+        }),
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || "Failed to retrieve evaluation");
+      }
+
+      const result = await response.json();
+      set({ evaluationResult: result });
+      
+      localStorage.setItem(`debate-eval-${debateId}`, JSON.stringify({
+        result,
+        messages: get().messages,
+        topic: get().debateTopic,
+        userSide: get().userSide,
+        persona: get().selectedPersona
+      }));
+
+    } catch (error) {
+      console.error("Evaluation error:", error);
+      throw error;
+    } finally {
+      set({ isEvaluating: false });
+    }
+  },
+
   resetDebate: () => {
     set({
       messages: [],
       currentRound: 1,
       isUserTurn: true,
       isAnalyzing: false,
+      isEvaluating: false,
       userInputDisabled: false,
       telemetry: { logic: 50, evidence: 50, persuasion: 50 },
       detectedFallacies: [],
+      evaluationResult: null,
     });
   },
 }));

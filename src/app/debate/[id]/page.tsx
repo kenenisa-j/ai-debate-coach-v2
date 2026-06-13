@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { useDebateStore } from "@/store/useDebateStore";
 import { PERSONAS } from "@/lib/personas";
 import { 
@@ -19,10 +19,13 @@ import {
 
 export default function DebateArenaPage() {
   const router = useRouter();
+  const params = useParams();
+  const debateId = params?.id as string;
   
   // Connect to Zustand store
   const {
     isAnalyzing,
+    isEvaluating,
     currentRound,
     userInputDisabled,
     selectedPersona,
@@ -32,6 +35,7 @@ export default function DebateArenaPage() {
     telemetry,
     detectedFallacies,
     submitArgument,
+    evaluateDebate,
     startNewDebate,
     resetDebate
   } = useDebateStore();
@@ -64,6 +68,17 @@ export default function DebateArenaPage() {
   const handleBackToDashboard = () => {
     resetDebate();
     router.push("/dashboard");
+  };
+
+  const handleEndDebate = async () => {
+    if (messages.length <= 1) return;
+    try {
+      await evaluateDebate("mock-user-123", debateId);
+      router.push(`/debate/${debateId}/evaluation`);
+    } catch (err) {
+      console.error(err);
+      alert(err instanceof Error ? err.message : "Failed to run panel evaluation.");
+    }
   };
 
   // Select dynamic feedback message during analysis
@@ -106,6 +121,14 @@ export default function DebateArenaPage() {
         </div>
 
         <div className="flex items-center space-x-3">
+          {messages.length > 1 && (
+            <button
+              onClick={handleEndDebate}
+              className="flex items-center space-x-1.5 text-xs text-white bg-gradient-to-r from-violet-600 to-cyan-500 hover:from-violet-500 hover:to-cyan-400 border border-transparent px-3 py-1.5 rounded-lg font-semibold transition-all shadow-md shadow-violet-500/20 cursor-pointer animate-pulse"
+            >
+              <span>End & Evaluate</span>
+            </button>
+          )}
           <div className={`px-2.5 py-1 rounded text-[10px] font-semibold border ${
             userSide === "Pro" 
               ? "bg-cyan-950/30 text-cyan-400 border-cyan-500/20" 
@@ -395,6 +418,25 @@ export default function DebateArenaPage() {
         </aside>
 
       </div>
+
+      {/* High-Tech Judicial Panel Loading Overlay */}
+      {isEvaluating && (
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex flex-col items-center justify-center space-y-6 animate-fade-in">
+          <div className="relative">
+            <div className="h-16 w-16 rounded-full border-2 border-violet-500/20 border-t-violet-500 animate-spin" />
+            <Brain className="h-6 w-6 text-cyan-400 absolute top-5 left-5 animate-pulse" />
+          </div>
+          
+          <div className="text-center space-y-2 max-w-sm px-4">
+            <h3 className="text-lg font-bold text-white tracking-wide uppercase bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+              AI Judicial Panel Convening
+            </h3>
+            <p className="text-xs text-slate-400 animate-pulse">
+              Cross-examining transcripts, assessing empirical grounds, and scoring rhetorical pacing. Please wait...
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
