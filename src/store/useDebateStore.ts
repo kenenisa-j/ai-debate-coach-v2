@@ -27,6 +27,9 @@ export interface DebateState {
   selectedPersona: string;
   debateTopic: string;
   userSide: "Pro" | "Con";
+  // New fields
+  difficulty: "EASY" | "MEDIUM" | "HARD";
+  userStance: "AFFIRMATIVE" | "NEGATIVE";
   messages: Message[];
   telemetry: Telemetry;
   detectedFallacies: string[];
@@ -37,6 +40,8 @@ export interface DebateState {
   submitArgument: (text: string) => Promise<void>;
   evaluateDebate: (userId: string, debateId: string) => Promise<void>;
   resetDebate: () => void;
+  setDifficulty: (difficulty: "EASY" | "MEDIUM" | "HARD") => void;
+  setUserStance: (stance: "AFFIRMATIVE" | "NEGATIVE") => void;
 }
 
 // Simple logic to detect fallacies in user text for simulation
@@ -119,6 +124,9 @@ export const useDebateStore = create<DebateState>((set, get) => ({
   selectedPersona: "AGGRESSIVE_LAWYER",
   debateTopic: "AI Regulation",
   userSide: "Pro",
+  // New defaults
+  difficulty: "MEDIUM",
+  userStance: "AFFIRMATIVE",
   messages: [],
   telemetry: { logic: 50, evidence: 50, persuasion: 50 },
   detectedFallacies: [],
@@ -138,6 +146,9 @@ export const useDebateStore = create<DebateState>((set, get) => ({
       debateTopic: topic,
       userSide: side,
       selectedPersona: personaId,
+      // New state defaults
+      difficulty: "MEDIUM",
+      userStance: "AFFIRMATIVE",
       messages: [initialMsg],
       currentRound: 1,
       isUserTurn: true,
@@ -145,6 +156,7 @@ export const useDebateStore = create<DebateState>((set, get) => ({
       userInputDisabled: false,
       telemetry: { logic: 50, evidence: 50, persuasion: 50 },
       detectedFallacies: [],
+      evaluationResult: null,
     });
   },
 
@@ -278,4 +290,7 @@ export const useDebateStore = create<DebateState>((set, get) => ({
       evaluationResult: null,
     });
   },
+  
+  setDifficulty: (difficulty) => set({ difficulty }),
+  setUserStance: (stance) => set({ userStance: stance }),
 }));
