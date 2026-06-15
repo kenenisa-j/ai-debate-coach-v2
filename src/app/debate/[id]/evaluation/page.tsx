@@ -20,7 +20,133 @@ import {
   History,
   Sparkles
 } from "lucide-react";
-import { DiagnosticRow, TimelineEvent } from "@/types/evaluation";
+import { DiagnosticRow, TimelineEvent, DebaterArchetypeProfile } from "@/types/evaluation";
+
+function deriveDebaterArchetype(logic: number, research: number, rhetoric: number): DebaterArchetypeProfile {
+  // 1. Grandmaster: all scores >= 80
+  if (logic >= 80 && research >= 80 && rhetoric >= 80) {
+    return {
+      name: "The Grandmaster",
+      emoji: "🏆",
+      description: "A balanced and lethal debater who seamlessly blends logic, evidence, and rhetorical persuasion.",
+      strengths: [
+        "Airtight deductive reasoning across all arguments",
+        "Impeccable empirical grounding and source density",
+        "Highly engaging, dynamic rhetorical delivery"
+      ],
+      weaknesses: [
+        "Can occasionally be perceived as overly rehearsed",
+        "High expectation burden; opponents will scrutinize every detail"
+      ]
+    };
+  }
+
+  // 2. Sophist: high rhetoric and logic, low research
+  if (rhetoric >= 70 && logic >= 70 && research < 70) {
+    return {
+      name: "The Sophist",
+      emoji: "🔮",
+      description: "You construct beautifully structured and persuasive arguments that sound incredibly convincing, even when lacking real-world empirical backing.",
+      strengths: [
+        "Elegant framing and rhetorical appeal",
+        "Plausible deductive reasoning chains",
+        "Strong audience control and engagement"
+      ],
+      weaknesses: [
+        "Highly vulnerable to direct fact-checking",
+        "Absence of hard empirical statistics or references"
+      ]
+    };
+  }
+
+  // 3. Fact-Checker: high evidence and logic, low rhetoric
+  if (research >= 70 && logic >= 70 && rhetoric < 70) {
+    return {
+      name: "The Fact-Checker",
+      emoji: "🔍",
+      description: "You demolish opponent claims with cold hard facts and rigorous proof, but struggle to present them with engaging rhetoric.",
+      strengths: [
+        "Factually bulletproof assertions",
+        "Syllogistically sound and coherent structures",
+        "Objective, unbiased, and analytical tone"
+      ],
+      weaknesses: [
+        "Dry presentation that can fail to hold audience interest",
+        "Relies too heavily on data rather than human connection"
+      ]
+    };
+  }
+
+  // 4. Philosopher-King: high logic, logic is highest or equal
+  if (logic >= 75 && logic >= research && logic >= rhetoric) {
+    return {
+      name: "The Philosopher-King",
+      emoji: "🏛️",
+      description: "A master of pure reason. You construct flawless syllogisms, map out clean deductive chains, and spot logical fallacies instantly.",
+      strengths: [
+        "Syllogistic precision and formal logic structure",
+        "Quick detection of opponent contradictions",
+        "Clear step-by-step layout of premises"
+      ],
+      weaknesses: [
+        "Can appear dry or overly academic",
+        "Sometimes neglects raw empirical data in favor of theoretical validity"
+      ]
+    };
+  }
+
+  // 5. Empirical Scholar: high evidence, evidence is highest or equal
+  if (research >= 75 && research >= logic && research >= rhetoric) {
+    return {
+      name: "The Empirical Scholar",
+      emoji: "📊",
+      description: "A walking database. You ground every argument in statistics, literature, and verifiable empirical facts.",
+      strengths: [
+        "High citation density and source reliability",
+        "Concrete metrics that ground arguments in reality",
+        "Strong defense against speculative claims"
+      ],
+      weaknesses: [
+        "Risks drowning the audience in numbers",
+        "May struggle to form emotional connections (pathos)"
+      ]
+    };
+  }
+
+  // 6. Charismatic Orator: high rhetoric, rhetoric is highest or equal
+  if (rhetoric >= 75 && rhetoric >= logic && rhetoric >= research) {
+    return {
+      name: "The Charismatic Orator",
+      emoji: "🎭",
+      description: "A master of tone, pacing, and storytelling. You captivate the audience and move them emotionally, creating powerful rhetorical momentum.",
+      strengths: [
+        "Deep emotional resonance and audience empathy",
+        "Flawless verbal pacing and structural delivery",
+        "Compelling narrative structure and ethos"
+      ],
+      weaknesses: [
+        "Arguments can lack structural syllogistic validity",
+        "Struggles under rigorous factual cross-examination"
+      ]
+    };
+  }
+
+  // 7. Pragmatic Maverick: fallback / balanced
+  return {
+    name: "The Pragmatic Maverick",
+    emoji: "🃏",
+    description: "A highly adaptable and versatile debater. You don't rely on a single dominant strategy, shifting your style to exploit the opponent's weaknesses.",
+    strengths: [
+      "High tactical flexibility and unpredictability",
+      "Jack-of-all-trades capabilities across logic and style",
+      "Dynamic response pattern that catches opponents off-guard"
+    ],
+    weaknesses: [
+      "Lacks a signature, dominant, high-score specialty",
+      "Points can occasionally feel scattered or disjointed"
+    ]
+  };
+}
 
 export default function PostDebateDiagnosticView() {
   const router = useRouter();

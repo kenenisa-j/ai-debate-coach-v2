@@ -13,8 +13,17 @@ export interface TimelineEvent {
   description: string;
 }
 
+export interface DebaterArchetypeProfile {
+  name: string;
+  emoji: string;
+  description: string;
+  strengths: string[];
+  weaknesses: string[];
+}
+
 export interface PostDebateViewProps {
   masterScore: number;
   diagnostics: DiagnosticRow[];
   timeline: TimelineEvent[];
+  archetype?: DebaterArchetypeProfile;
 }
